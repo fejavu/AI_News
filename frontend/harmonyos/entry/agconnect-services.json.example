@@ -1,0 +1,15 @@
+{
+  "agcgw_all": {
+    "SG": "https://example-agc.invalid",
+    "CN": "https://example-agc.invalid"
+  },
+  "client": {
+    "project_id": "YOUR_PROJECT_ID",
+    "app_id": "YOUR_APP_ID",
+    "api_key": "YOUR_API_KEY_PLACEHOLDER",
+    "package_name": "com.example.ainews"
+  },
+  "code": {
+    "code_error": "REPLACE_WITH_REAL_FILE_FROM_AGC_CONSOLE"
+  }
+}

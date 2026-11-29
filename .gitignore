@@ -1,0 +1,57 @@
+# ---- secrets & local env ----
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- logs & local data ----
+*.log
+logs/
+*.sqlite
+*.db
+data/local/
+.ms-playwright/
+
+# ---- Node / HarmonyOS ----
+node_modules/
+oh_modules/
+build/
+.hvigor/
+.appanalyzer/
+caches/
+
+# HarmonyOS local / AGC secrets
+**/local.properties
+**/signing-config.json5
+**/agconnect-services.json
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+.trae/
+.workbuddy/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- archives / dumps (do not publish) ----
+archive/
+*.zip
+*.hap
+*.app
+*.iml
+

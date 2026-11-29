@@ -1,0 +1,10 @@
+{
+  "modelVersion": "6.1.1",
+  "name": "ai-express",
+  "version": "1.0.0",
+  "description": "AI快报 - 鸿蒙元服务",
+  "main": "",
+  "author": "",
+  "license": "ISC",
+  "dependencies": {}
+}

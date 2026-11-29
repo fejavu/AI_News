@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "AI快报元服务入口模块",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

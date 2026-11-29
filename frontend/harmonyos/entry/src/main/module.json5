@@ -1,0 +1,49 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "AI快报 - AI行业新闻快报元服务",
+    "mainElement": "EntryAbility",
+    "pages": "$profile:main_pages",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": true,
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "description": "AI快报主入口",
+        "icon": "$media:app_icon",
+        "label": "$string:entry_label",
+        "startWindowIcon": "$media:start_icon",
+        "startWindowBackground": "$color:start_window_bg",
+        "exported": true,
+        "skills": [
+          {
+            "entities": ["entity.system.home"],
+            "actions": ["action.system.home"]
+          }
+        ]
+      }
+    ],
+    "atomicService": {
+      "preloads": [
+        {
+          "moduleName": "entry"
+        }
+      ]
+    },
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      }
+    ]
+  }
+}

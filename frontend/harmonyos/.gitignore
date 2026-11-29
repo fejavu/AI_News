@@ -1,0 +1,36 @@
+# 依赖与构建产物
+oh_modules/
+build/
+.hvigor/
+.appanalyzer/
+node_modules/
+caches/
+
+# 本地配置（含签名密钥、AGC项目配置，严禁提交）
+signing-config.json5
+local.properties
+entry/agconnect-services.json
+AppScope/agconnect-services.json
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# IDE 配置
+.idea/
+.trae/
+.vscode/
+*.iml
+
+# Python（如有辅助脚本）
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+logs/

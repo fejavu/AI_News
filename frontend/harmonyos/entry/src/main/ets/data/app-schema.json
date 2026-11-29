@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "permissions": [
+    {
+      "objectTypeName": "NewsItem",
+      "permissions": [
+        { "role": "World", "rights": ["Read"] },
+        { "role": "Authenticated", "rights": ["Read"] },
+        { "role": "Creator", "rights": ["Read", "Upsert", "Delete"] },
+        { "role": "Administrator", "rights": ["Read", "Upsert", "Delete"] }
+      ]
+    }
+  ],
+  "objectTypes": [
+    {
+      "objectTypeName": "NewsItem",
+      "fields": [
+        { "fieldName": "id", "belongPrimaryKey": true, "fieldType": "String", "notNull": true },
+        { "fieldName": "title", "belongPrimaryKey": false, "fieldType": "String", "notNull": true },
+        { "fieldName": "summary", "belongPrimaryKey": false, "fieldType": "Text", "notNull": false },
+        { "fieldName": "category", "belongPrimaryKey": false, "fieldType": "String", "notNull": true },
+        { "fieldName": "source", "belongPrimaryKey": false, "fieldType": "String", "notNull": false },
+        { "fieldName": "sourceUrl", "belongPrimaryKey": false, "fieldType": "String", "notNull": false },
+        { "fieldName": "publishedAt", "belongPrimaryKey": false, "fieldType": "Long", "notNull": true },
+        { "fieldName": "imageUrl", "belongPrimaryKey": false, "fieldType": "String", "notNull": false },
+        { "fieldName": "isHeadline", "belongPrimaryKey": false, "fieldType": "Boolean", "notNull": false }
+      ]
+    }
+  ]
+}
