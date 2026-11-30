@@ -29,10 +29,10 @@ AI_News/
 
 | 层 | 选择 |
 |----|------|
-| 采集 | DeepSeek Search API（`POST /v1/tools/search`）；全量约 30 分钟 / 72 查询，热点约 5 分钟 |
+| 采集 | DeepSeek Search API（`POST /v1/tools/search`）；全量每 3 小时（72 查询，约 30 分钟），热点默认关闭 |
 | 库 | MariaDB / MySQL 兼容（库名默认 `ai_express`） |
-| 聚类 | `BAAI/bge-small-zh-v1.5`（fastembed，512 维）+ URL/SimHash 去重 |
-| 标题摘要 | OpenAI 兼容小模型（`SMALL_MODEL_*`）；未配置则 `title_pending` |
+| 聚类 | `BAAI/bge-small-zh-v1.5`（fastembed，512 维）+ Qdrant 存事件质心 + URL/SimHash 去重 |
+| 标题摘要 | OpenAI 兼容小模型（`SMALL_MODEL_*`，默认 `deepseek-chat`）；未配置则 `title_pending` |
 | 标签 | 行业 `ai` / `semiconductor` / `embodied`（及 `other`）× 类型 `policy` / `tech` / `product` / `invest` |
 | 前端 | 鸿蒙优先读 `/api/events`；推送与账号后置 |
 
@@ -54,7 +54,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 3. 打开 `http://127.0.0.1:8000/docs`；健康检查 `GET /api/health`；事件 `GET /api/events?date=YYYY-MM-DD`。
 
-**注意**：启动 uvicorn 会打开调度器，可能调用 Search（计费）。仅测读接口时测完即停。管理触发：`POST /api/admin/search/{full|hot}`（需 `X-Admin-Token`）。
+**注意**：启动 uvicorn 会打开调度器，可能调用 Search（计费）；调度器启动时不会立刻跑全量，全量默认每 3 小时一次。仅测读接口时测完即停。管理触发：`POST /api/admin/search/{full|hot}`（需 `X-Admin-Token`；热点默认关闭，`hot` 会返回 400）。首次聚类需安装 `fastembed` 并准备 `bge-small-zh-v1.5` 缓存（见 `docs/deployment/local-and-cloud.md`）。
 
 更完整的本地 / 云部署见 [docs/deployment/local-and-cloud.md](docs/deployment/local-and-cloud.md)。
 

@@ -45,11 +45,28 @@ class Settings(BaseSettings):
     search_min_rerank: float = 1.0
     search_min_authority: int = 1
     search_lookback_days: int = 2
+    # 全量轮间隔（小时）。jab 确认：默认 3 小时。
+    search_full_interval_hours: int = 3
+    # 热点跟进。jab 确认：默认关闭。
+    search_hot_enabled: bool = False
 
     small_model_api_key: str = ""
-    small_model_base_url: str = ""
-    small_model_name: str = ""
+    small_model_base_url: str = "https://api.deepseek.com/v1"
+    # 小模型：先用非思考模型 deepseek-chat（思考模型会把思考链漏进标题/摘要）
+    small_model_name: str = "deepseek-chat"
     small_model_timeout: int = 30
+
+    # Qdrant：事件质心（与 bge-small-zh-v1.5 同为 512 维）。本机可不长期起。
+    qdrant_enabled: bool = True
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_api_key: str = ""
+    qdrant_timeout: float = 5.0
+
+    # fastembed 模型缓存目录。留空用 fastembed 默认（%TEMP%\fastembed_cache，
+    # 会被系统清理）；建议指到固定目录，否则重启后 bge 模型要重新下载。
+    fastembed_cache_path: str = ""
+    # HuggingFace 下载镜像；本机直连 huggingface.co 会被 429 限流，国内可用 https://hf-mirror.com
+    hf_endpoint: str = ""
 
     alert_smtp_host: str = ""
     alert_smtp_port: int = 465

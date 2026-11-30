@@ -31,6 +31,16 @@ services:
     volumes:
       - redis_data:/data
 
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    container_name: ai-news-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
   app:
     build: .
     image: ai-news-backend:latest
@@ -40,6 +50,8 @@ services:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_started
+      qdrant:
         condition: service_started
     environment:
       APP_ENV: prod
@@ -56,9 +68,15 @@ services:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
       SEARCH_COUNT: ${SEARCH_COUNT:-20}
+      SEARCH_FULL_INTERVAL_HOURS: ${SEARCH_FULL_INTERVAL_HOURS:-3}
+      SEARCH_HOT_ENABLED: ${SEARCH_HOT_ENABLED:-0}
       SMALL_MODEL_API_KEY: ${SMALL_MODEL_API_KEY:-}
       SMALL_MODEL_BASE_URL: ${SMALL_MODEL_BASE_URL:-}
-      SMALL_MODEL_NAME: ${SMALL_MODEL_NAME:-}
+      SMALL_MODEL_NAME: ${SMALL_MODEL_NAME:-deepseek-chat}
+      QDRANT_ENABLED: ${QDRANT_ENABLED:-1}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_TIMEOUT: ${QDRANT_TIMEOUT:-5}
     ports:
       - "8000:8000"
     volumes:
@@ -68,4 +86,5 @@ services:
 volumes:
   mysql_data:
   redis_data:
+  qdrant_data:
   app_logs:

@@ -20,7 +20,7 @@ from app.services.news_service import (
     list_dates,
     list_news_by_date,
 )
-from app.utils.helpers import today_str
+from app.utils.helpers import is_valid_date_str, today_str
 from app.utils.logger import logger
 
 router = APIRouter(prefix="/api")
@@ -65,6 +65,8 @@ async def query_news(
     db: AsyncSession = Depends(get_db),
 ):
     date = date or today_str()
+    if not is_valid_date_str(date):
+        return err(400, "日期格式应为 YYYY-MM-DD")
     data = await list_news_by_date(db, date, page, page_size)
     return ok(data)
 
@@ -98,6 +100,8 @@ async def query_events(
     db: AsyncSession = Depends(get_db),
 ):
     date = date or today_str()
+    if not is_valid_date_str(date):
+        return err(400, "日期格式应为 YYYY-MM-DD")
     return ok(await list_events_by_date(db, date, page, page_size))
 
 
@@ -111,11 +115,13 @@ async def event_detail(event_id: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/admin/search/{mode}", dependencies=[Depends(verify_admin)])
 async def trigger_search(mode: str):
-    """手动触发搜索。mode 为 full 或 hot。"""
+    """手动触发搜索。mode 为 full 或 hot（hot 需 SEARCH_HOT_ENABLED=1）。"""
     from app.search.jobs import run_full_round, run_hot_round
 
     if mode not in ("full", "hot"):
         return err(400, "mode 必须是 full 或 hot")
+    if mode == "hot" and not settings.search_hot_enabled:
+        return err(400, "热点已关闭：请将 SEARCH_HOT_ENABLED=1 后再触发")
     try:
         runner = run_full_round if mode == "full" else run_hot_round
         return ok(await runner(), f"{mode} 搜索已完成")

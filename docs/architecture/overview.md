@@ -2,13 +2,14 @@
 
 ```
 DeepSeek Search API
-        │  full ~30min / hot ~5min
+        │  full 每 3h（约 30min，72 查询）/ 热点默认关
         ▼
 ┌──────────────────────────────────────────┐
 │  backend/（FastAPI + APScheduler）         │
 │  search 查询包 → 过滤 → 去重 → bge 聚类     │
+│  （Qdrant 存事件质心，失败回退 MariaDB）    │
 │  → events / news_items（MariaDB）          │
-│  → 小模型标题摘要                          │
+│  → 小模型标题摘要（deepseek-chat）          │
 │  REST：/api/events、/api/news、/api/health │
 └──────────────────────────────────────────┘
         │
@@ -24,9 +25,10 @@ frontend/harmonyos（ApiClient → 事件页）
 | `backend/main.py` | 应用入口、生命周期、启动调度 |
 | `app/config.py` | 环境变量唯一入口 |
 | `app/search/` | 查询词、Search 客户端、嵌入、聚类、流水线、小模型 |
+| `app/search/scheduler.py` | APScheduler：全量每 3 小时、启动不立即跑；热点默认关闭 |
+| `app/search/qdrant_store.py` | Qdrant 事件质心读写（不可用回退 MariaDB `events.centroid`） |
 | `app/api/routes.py` | 公开读接口 + 管理触发 |
 | `app/services/` | 事件/新闻/来源服务 |
-| `app/search/scheduler.py` | APScheduler：全量 / 热点 |
 | `app/pipeline/` | `dedup` / `classifier`（Search 复用） |
 
 ## 数据表（核心）

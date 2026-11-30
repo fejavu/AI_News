@@ -127,6 +127,15 @@ def today_str() -> str:
     return datetime.now(tz=CST).strftime("%Y-%m-%d")
 
 
+def is_valid_date_str(text: str) -> bool:
+    """校验是否为合法的 YYYY-MM-DD 日期（API 查询参数用，避免 500）。"""
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
 def date_str_to_ms_range(date_str: str):
     """将 YYYY-MM-DD 转为当天 [start_ms, end_ms) 毫秒区间。"""
     start = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=CST)

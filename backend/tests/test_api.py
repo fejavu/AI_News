@@ -53,3 +53,15 @@ async def test_events_list(client: AsyncClient):
     resp = await client.get("/api/events", params={"page": 1, "page_size": 5})
     assert resp.status_code == 200
     assert resp.json()["code"] == 0
+
+
+@pytest.mark.asyncio
+async def test_invalid_date_returns_business_error(client: AsyncClient):
+    """非法日期返回业务错误码 400，而不是 500。"""
+    resp = await client.get("/api/events", params={"date": "dates"})
+    assert resp.status_code == 200
+    assert resp.json()["code"] == 400
+
+    resp = await client.get("/api/news", params={"date": "2026-13-01"})
+    assert resp.status_code == 200
+    assert resp.json()["code"] == 400

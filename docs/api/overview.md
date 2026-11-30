@@ -27,6 +27,6 @@ OpenAPI：启动后端后访问 `/docs`。
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | POST | `/api/admin/search/full` | 触发一轮全量 Search |
-| POST | `/api/admin/search/hot` | 触发热点跟进 |
+| POST | `/api/admin/search/hot` | 触发热点跟进（热点默认关闭，会返回 400） |
 
 未配置 `ADMIN_TOKEN` 时管理接口不可用。Search 触发会消耗配额。

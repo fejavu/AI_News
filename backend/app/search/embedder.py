@@ -1,13 +1,36 @@
 """文本向量。
 
-聚类算法按技术方案做增量匹配。向量本身先用字符二元组哈希到 512 维并 L2 归一化，
-这样不下载模型也能跑通流水线。语义接近的改写要等 bge-small-zh-v1.5 接上后才会稳。
+优先 BAAI/bge-small-zh-v1.5（512 维，与 Qdrant collection 一致）。
+缓存目录可用 FASTEMBED_CACHE_PATH 固定；HF_ENDPOINT 可配 HuggingFace 镜像。
+未安装 fastembed 或模型加载失败时回退字符二元组哈希（同为 512 维 L2 归一化）。
 """
 import hashlib
 import math
+import os
+import tempfile
+from pathlib import Path
 from typing import List
 
+from app.config import settings
+
+# 与 bge-small-zh-v1.5 / Qdrant VECTOR_SIZE 对齐
 DIM = 512
+_BGE_MODEL = "BAAI/bge-small-zh-v1.5"
+# fastembed 实际拉取的 HF 仓库，用于判断本地缓存是否已就绪
+_BGE_HF_REPO = "Qdrant/bge-small-zh-v1.5"
+
+
+def cache_dir() -> str:
+    """模型缓存目录：优先配置，否则用 fastembed 默认的 %TEMP%\\fastembed_cache。"""
+    return settings.fastembed_cache_path or os.path.join(
+        tempfile.gettempdir(), "fastembed_cache"
+    )
+
+
+def model_cached() -> bool:
+    """本地已有 bge 权重时离线加载，避免每次启动都去 HF 校验（直连易 429）。"""
+    repo_dir = f"models--{_BGE_HF_REPO.replace('/', '--')}"
+    return Path(cache_dir(), repo_dir).is_dir()
 
 
 class HashingEmbedder:
@@ -58,9 +81,15 @@ class BgeEmbedder:
     """BAAI/bge-small-zh-v1.5，经 fastembed 在 CPU 上推理。"""
 
     def __init__(self) -> None:
+        if settings.hf_endpoint:
+            # huggingface_hub 在 import 时读取该变量，必须先设置再 import fastembed
+            os.environ.setdefault("HF_ENDPOINT", settings.hf_endpoint)
         from fastembed import TextEmbedding
 
-        self._model = TextEmbedding(model_name="BAAI/bge-small-zh-v1.5")
+        kwargs = {"cache_dir": cache_dir()}
+        if model_cached():
+            kwargs["local_files_only"] = True
+        self._model = TextEmbedding(model_name=_BGE_MODEL, **kwargs)
 
     def embed(self, text: str) -> List[float]:
         array = next(self._model.embed([text or " "]))
